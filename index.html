@@ -1009,6 +1009,31 @@ window.addEventListener('DOMContentLoaded', () => {
       location.reload();
     }
   }
+    let unsavedDrive = false;
+
+document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.innerText.includes('Drive')) {
+        unsavedDrive = false;
+    } else {
+        unsavedDrive = true;
+    }
+});
+
+document.addEventListener('input', function() {
+    unsavedDrive = true;
+});
+
+window.addEventListener('beforeunload', function (e) {
+    if (unsavedDrive) {
+        const warningMessage = 'هل نسيت حفظ الفواتير في الدرايف قبل الغلق؟';
+        e.preventDefault();
+        e.returnValue = warningMessage;
+        return warningMessage;
+    }
+});
+
 </script>
 
 </body>
