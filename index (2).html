@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة وتسعير المطابع وحسابات العملاء</title>
+<script>
+  const dot = String.fromCharCode(46);
+  const gsiScript = document.createElement('script');
+  gsiScript.src = 'https://accounts' + dot + 'google' + dot + 'com/gsi/client';
+  gsiScript.async = true;
+  gsiScript.defer = true;
+  document.head.appendChild(gsiScript);
+</script>
+
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #0284c7;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+        .container { max-width: 1250px; margin: auto; }
+
+        /* شريط إعداد رقم الواتساب لصاحبة البرنامج */
+        .admin-bar {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 14px;
+        }
+        .admin-bar input {
+            width: 220px;
+            padding: 6px 10px;
+            border: 2px solid #f59e0b;
+            border-radius: 6px;
+            font-weight: bold;
+            direction: ltr;
+            text-align: center;
+        }
+
+        /* شريط الشراء العلوي */
+        .buy-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 2px solid #f59e0b;
+        }
+        .buy-banner-text { font-size: 16px; }
+        .price-badge {
+            background: #f59e0b;
+            color: #0f172a;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 18px;
+            margin: 0 5px;
+        }
+        .btn-buy-top {
+            background: #22c55e;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: auto;
+            margin: 0;
+            box-shadow: 0 4px 8px rgba(34, 197, 94, 0.35);
+            transition: transform 0.2s;
+        }
+        .btn-buy-top:hover { transform: scale(1.04); background: #16a34a; }
+
+        /* نافذة الشراء والواتساب */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-box {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            max-width: 460px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+            border-top: 6px solid #22c55e;
+        }
+        .close-modal {
+            position: absolute;
+            top: 12px; left: 15px;
+            font-size: 26px;
+            font-weight: bold;
+            color: #64748b;
+            cursor: pointer;
+            background: none;
+            border: none;
+            width: auto;
+            padding: 0;
+            margin: 0;
+        }
+        .trial-alert {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            display: none;
+        }
+        .whatsapp-btn {
+            display: block;
+            background: #25D366;
+            color: white;
+            text-decoration: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 15px;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
+        }
+        .whatsapp-btn:hover { background: #1ebe5d; }
+
+        .activation-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed #cbd5e1;
+        }
+        .activation-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .activation-row input {
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        .btn-activate-sm {
+            background: #1e3a8a;
+            width: auto;
+            margin: 0;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        header { background: var(--primary); color: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; text-align: center; }
+        header h1 { margin: 0; font-size: 24px; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
+        @media (max-width: 768px) { .stats-grid { grid-template-columns: 1fr; } }
+        .stat-card { background: white; padding: 15px 20px; border-radius: 10px; border-right: 5px solid var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .stat-card h3 { margin: 0 0 5px 0; font-size: 14px; color: #64748b; }
+        .stat-card p { margin: 0; font-size: 22px; font-weight: bold; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+        .card { background: var(--card); padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+        .card h2 { margin-top: 0; font-size: 18px; color: var(--primary); border-bottom: 2px solid var(--bg); padding-bottom: 10px; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+        input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
+        .row { display: flex; gap: 10px; }
+        .row > div { flex: 1; }
+        .section-box { background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px dashed #94a3b8; margin-bottom: 15px; }
+        .section-title { font-weight: bold; color: var(--secondary); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .section-title input[type="checkbox"] { width: auto; transform: scale(1.2); }
+        .result-box { background: #eff6ff; border: 2px solid var(--secondary); padding: 15px; border-radius: 8px; margin-top: 15px; }
+        .result-item { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15px; }
+        .total-price { font-size: 20px; font-weight: bold; color: #15803d; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+        
+        button { background: var(--primary); color: white; border: none; padding: 12px 20px; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; }
+        button:hover { opacity: 0.9; }
+        
+        .table-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid var(--bg); padding-bottom: 10px; margin-bottom: 10px; }
+        .table-header h2 { border: none; margin: 0; padding: 0; }
+        .btn-excel { background: #166534; width: auto; margin: 0; padding: 8px 16px; font-size: 14px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; }
+        th, td { padding: 10px; border: 1px solid var(--border); text-align: center; font-size: 13px; }
+        th { background: var(--primary); color: white; }
+        .status-select { padding: 4px; font-weight: bold; border-radius: 4px; font-size: 12px; }
+        
+        .action-btns { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+        .btn-sm { padding: 5px 8px; font-size: 12px; width: auto; margin: 0; border-radius: 4px; }
+        .btn-pay { background: #15803d; }
+        .btn-print { background: #0284c7; }
+        .btn-del { background: #dc2626; }
+        
+        .badge-paid { background: #dcfce7; color: #15803d; padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 12px; }
+        .badge-due { background: #fee2e2; color: #dc2626; padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 12px; }
+
+        #invoicePrintArea { display: none; }
+        @media print {
+            body * { visibility: hidden; }
+            #invoicePrintArea, #invoicePrintArea * { visibility: visible; }
+            #invoicePrintArea {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 20px;
+                background: white;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- شريط إعداد رقم الواتساب الخاص بك (مباشرة من الشاشة) -->
+    <div class="admin-bar" id="adminWhatsAppBar">
+        <div>
+            <strong>⚙️ إعداد البائع:</strong> اكتبي رقم الواتساب بتاعك هنا (يبدأ بـ 20 بدون صفر) عشان يستقبل طلبات الشراء:
+        </div>
+        <div>
+            <input type="text" id="sellerPhoneInput" placeholder="مثال: 201012345678" oninput="updateSellerPhone()">
+        </div>
+    </div>
+
+    <!-- شريط الشراء العلوي -->
+    <div class="buy-banner" id="buyBanner">
+        <div class="buy-banner-text" id="bannerText">
+            💼 <strong>برنامج إدارة وتسعير المطابع:</strong> متاح لك تجربة <span style="text-decoration: underline;">فاتورة واحدة مجاناً</span> — سعر النسخة الكاملة مدى الحياة <span class="price-badge">1,500 جنيه</span>
+        </div>
+        <button class="btn-buy-top" onclick="openBuyModal(false)">🛒 شراء البرنامج الآن</button>
+    </div>
+
+    <header>
+        <h1>🖨️ نظام تسعير ومتابعة تشغيل المطبعة وحسابات العملاء</h1>
+    </header>
+
+    <!-- إعدادات اسم المطبعة للفواتير -->
+    <div class="card" style="margin-bottom: 20px; padding: 12px 20px;">
+        <div class="row" style="align-items: center;">
+            <div>
+                <label style="margin:0;">🏢 اسم المطبعة (يظهر في الفاتورة المطبوعة):</label>
+                <input type="text" id="shopName" value="مطبعة النور للطباعة الحديثة والتجهيز" onchange="saveShopInfo()">
+            </div>
+            <div>
+                <label style="margin:0;">📞 رقم تليفون المطبعة / العنوان:</label>
+                <input type="text" id="shopContact" value="ت: 01000000000 - المنطقة الصناعية" onchange="saveShopInfo()">
+            </div>
+        </div>
+    </div>
+
+    <!-- ملخص حسابات العملاء -->
+    <div class="stats-grid">
+        <div class="stat-card" style="border-right-color: #1e3a8a;">
+            <h3>إجمالي قيمة الشغل (المبيعات)</h3>
+            <p id="statTotalSales">0 ج.م</p>
+        </div>
+        <div class="stat-card" style="border-right-color: #15803d;">
+            <h3>إجمالي المحصّل من العملاء (كاش)</h3>
+            <p id="statTotalPaid" style="color: #15803d;">0 ج.م</p>
+        </div>
+        <div class="stat-card" style="border-right-color: #dc2626;">
+            <h3>إجمالي الفلوس اللي بره (المتبقي)</h3>
+            <p id="statTotalDue" style="color: #dc2626;">0 ج.م</p>
+        </div>
+    </div>
+
+    <div class="grid">
+        <!-- قسم حاسبة التسعير -->
+        <div class="card">
+            <h2>1. حاسبة مقايسة وأمر تشغيل جديد</h2>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label>اسم العميل / الشغلانة:</label>
+                    <input type="text" id="jobName" placeholder="مثال: علب حلويات - مطعم كذا">
+                </div>
+                <div class="form-group">
+                    <label>رقم تليفون العميل:</label>
+                    <input type="text" id="clientPhone" placeholder="010xxxxxxxx">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label>الكمية المطلوبة (بالقطعة):</label>
+                    <input type="number" id="qty" value="1000" oninput="calculate()">
+                </div>
+                <div class="form-group">
+                    <label>العربون المدفوع مقدماً (جنيه):</label>
+                    <input type="number" id="downPayment" value="0" oninput="calculate()">
+                </div>
+            </div>
+
+            <!-- حساب الورق -->
+            <div class="section-box">
+                <div class="section-title">📄 أولاً: حساب الورق</div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>نوع الورق:</label>
+                        <select id="paperType" onchange="calculate()">
+                            <option value="كوشيه 300 جم">كوشيه 300 جم</option>
+                            <option value="كوشيه 150 جم">كوشيه 150 جم</option>
+                            <option value="دوبلكس 350 جم">دوبلكس 350 جم</option>
+                            <option value="طبع 80 جم">طبع 80 جم</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>سعر الفرخ (جنيه):</label>
+                        <input type="number" id="sheetPrice" value="8" step="0.5" oninput="calculate()">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>الفرخ يقطع كام قطعة؟</label>
+                        <input type="number" id="cutsPerSheet" value="4" oninput="calculate()">
+                    </div>
+                    <div class="form-group">
+                        <label>فرخ هالك (للمكنة والتجهيز):</label>
+                        <input type="number" id="wasteSheets" value="50" oninput="calculate()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- حساب السلوفان -->
+            <div class="section-box">
+                <div class="section-title">
+                    <input type="checkbox" id="hasLamination" checked onchange="calculate()">
+                    <span>✨ ثانياً: السلوفان</span>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>نوع السلوفان:</label>
+                        <select id="lamType" onchange="calculate()">
+                            <option value="لامع">لامع</option>
+                            <option value="مط">مط</option>
+                            <option value="قطيفة (مخملي)">قطيفة (مخملي)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>تكلفة السلوفان للفرخ (جنيه):</label>
+                        <input type="number" id="lamPricePerSheet" value="1.5" step="0.1" oninput="calculate()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- حساب اليو في -->
+            <div class="section-box">
+                <div class="section-title">
+                    <input type="checkbox" id="hasUV" onchange="calculate()">
+                    <span>💧 ثالثاً: اليو في (Spot UV)</span>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>نوع اليو في:</label>
+                        <select id="uvType" onchange="calculate()">
+                            <option value="عادي">يو في عادي</option>
+                            <option value="بارز 3D">يو في بارز 3D</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>سعر الشبلونة (ثابت):</label>
+                        <input type="number" id="uvScreenCost" value="250" oninput="calculate()">
+                    </div>
+                    <div class="form-group">
+                        <label>سعر اليو في للفرخ:</label>
+                        <input type="number" id="uvPricePerSheet" value="2" step="0.1" oninput="calculate()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- حساب البصمة -->
+            <div class="section-box">
+                <div class="section-title">
+                    <input type="checkbox" id="hasFoil" onchange="calculate()">
+                    <span>👑 رابعاً: البصمة (Hot Stamping)</span>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>مساحة البصمة (سم²):</label>
+                        <input type="number" id="foilArea" value="50" oninput="calculate()">
+                    </div>
+                    <div class="form-group">
+                        <label>سعر سم الكليشيه:</label>
+                        <input type="number" id="clicheCmPrice" value="5" oninput="calculate()">
+                    </div>
+                    <div class="form-group">
+                        <label>تكلفة الدق للفرخ:</label>
+                        <input type="number" id="foilPressPerSheet" value="2.5" step="0.1" oninput="calculate()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label>تكلفة الطباعة والزنكات (جنيه):</label>
+                    <input type="number" id="printingCost" value="1200" oninput="calculate()">
+                </div>
+                <div class="form-group">
+                    <label>نسبة ربح المطبعة (%):</label>
+                    <input type="number" id="profitMargin" value="25" oninput="calculate()">
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم ملخص التكلفة والتسعير -->
+        <div class="card">
+            <h2>2. ملخص التكلفة وحساب العميل</h2>
+            <div class="result-box">
+                <div class="result-item"><span>إجمالي عدد الأفرخ المطلوبة (بالهالك):</span> <strong id="resTotalSheets">0 فرخ</strong></div>
+                <div class="result-item"><span>تكلفة الورق:</span> <strong id="resPaperCost">0 ج.م</strong></div>
+                <div class="result-item"><span>تكلفة السلوفان:</span> <strong id="resLamCost">0 ج.م</strong></div>
+                <div class="result-item"><span>تكلفة اليو في (شامل الشبلونة):</span> <strong id="resUvCost">0 ج.م</strong></div>
+                <div class="result-item"><span>تكلفة البصمة (شامل الكليشيه):</span> <strong id="resFoilCost">0 ج.م</strong></div>
+                <div class="result-item"><span>تكلفة الطباعة والزنكات:</span> <strong id="resPrintCost">0 ج.م</strong></div>
+                <hr>
+                <div class="result-item"><span>إجمالي التكلفة على المطبعة:</span> <strong id="resTotalCost">0 ج.م</strong></div>
+                <div class="result-item"><span>صافي ربح المطبعة:</span> <strong id="resProfit">0 ج.م</strong></div>
+                <div class="result-item total-price"><span>سعر البيع النهائي للعميل:</span> <span id="resFinalPrice">0 ج.م</span></div>
+                <div class="result-item"><span>سعر القطعة الواحدة:</span> <strong id="resUnitPrice">0 ج.م</strong></div>
+                <hr>
+                <div class="result-item" style="color: #15803d;"><span>العربون المدفوع:</span> <strong id="resPaid">0 ج.م</strong></div>
+                <div class="result-item" style="color: #dc2626; font-size: 17px;"><span>المتبقي على العميل عند التسليم:</span> <strong id="resRemaining">0 ج.م</strong></div>
+            </div>
+
+            <button onclick="saveOrder()">✅ اعتماد وتحويل إلى أمر تشغيل وحساب عميل</button>
+        </div>
+    </div>
+
+    <!-- جدول متابعة أوامر التشغيل وحسابات العملاء -->
+    <div class="card" style="margin-top: 20px;">
+        <div class="table-header">
+            <h2>3. كشف حسابات العملاء ومتابعة التشغيل (Job Orders)</h2>
+            <button class="btn-excel" onclick="exportToExcel()">📊 تصدير الحسابات لملف إكسل (Excel)</button>
+        </div>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>رقم الأمر</th>
+                        <th>التاريخ</th>
+                        <th>العميل / الشغلانة</th>
+                        <th>التكميليات</th>
+                        <th>الإجمالي</th>
+                        <th>المدفوع</th>
+                        <th>المتبقي</th>
+                        <th>حالة الحساب</th>
+                        <th>مرحلة التشغيل</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTable">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة الشراء والتواصل عبر الواتساب -->
+<div class="modal-overlay" id="buyModal">
+    <div class="modal-box">
+        <button class="close-modal" onclick="closeBuyModal()">&times;</button>
+        <h2 style="color: #1e3a8a; margin-top: 0;">🛒 شراء النسخة الكاملة</h2>
+        
+        <div class="trial-alert" id="trialExpiredMsg">
+            ⚠️ لقد استخدمت الفاتورة التجريبية المجانية! لعمل فواتير غير محدودة وتصدير Excel يرجى شراء النسخة الكاملة.
+        </div>
+
+        <p style="font-size: 15px; color: #334155; line-height: 1.6;">
+            احصل على <strong>برنامج إدارة وتسعير المطابع</strong> باسم مطبعتك، يعمل بدون إنترنت مدى الحياة بدون أي اشتراكات شهرية.
+        </p>
+        <div style="background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px dashed #94a3b8; margin: 12px 0;">
+            <span style="font-size: 13px; color: #64748b;">سعر النسخة الكاملة (دفع مرة واحدة):</span><br>
+            <strong style="font-size: 26px; color: #15803d;">1,500 جنيه مصري</strong>
+        </div>
+        <p style="font-size: 13px; color: #475569; margin-bottom: 5px;">اضغط على الزر التالي للتواصل عبر الواتساب واستلام رقم المحفظة للتحويل وكود التفعيل:</p>
+        <a id="whatsappLink" href="#" target="_blank" class="whatsapp-btn">
+            💬 تواصل عبر الواتساب للشراء
+        </a>
+
+        <div class="activation-section">
+            <label style="font-size: 12px; color: #64748b; text-align: right;">لو حولت المبلغ واستلمت كود التفعيل، اكتبه هنا:</label>
+            <div class="activation-row">
+                <input type="text" id="licenseInput" placeholder="أدخل كود التفعيل">
+                <button class="btn-activate-sm" onclick="checkLicense()">تفعيل</button>
+            </div>
+            <p id="licenseError" style="color: #dc2626; font-size: 12px; margin: 5px 0 0 0; display: none;">❌ كود التفعيل غير صحيح!</p>
+        </div>
+    </div>
+</div>
+
+<!-- قالب الفاتورة المخفي -->
+<div id="invoicePrintArea">
+    <div style="border: 2px solid #1e3a8a; padding: 30px; border-radius: 10px; max-width: 800px; margin: auto;">
+        <div style="display: flex; justify-content: space-between; border-bottom: 2px solid #cbd5e1; padding-bottom: 15px; margin-bottom: 20px;">
+            <div>
+                <h1 id="invShopName" style="margin: 0; color: #1e3a8a; font-size: 26px;">اسم المطبعة</h1>
+                <p id="invShopContact" style="margin: 5px 0 0 0; color: #475569;">بيانات التواصل</p>
+            </div>
+            <div style="text-align: left;">
+                <h2 style="margin: 0; color: #0284c7;">فاتورة / أمر تشغيل</h2>
+                <p style="margin: 5px 0 0 0;"><strong>رقم الفاتورة:</strong> #<span id="invId"></span></p>
+                <p style="margin: 5px 0 0 0;"><strong>التاريخ:</strong> <span id="invDate"></span></p>
+            </div>
+        </div>
+
+        <div style="background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #cbd5e1;">
+            <p style="margin: 0 0 8px 0; font-size: 16px;"><strong>السيد / السادة:</strong> <span id="invClientName"></span></p>
+            <p style="margin: 0; font-size: 15px;"><strong>رقم الهاتف:</strong> <span id="invClientPhone"></span></p>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+            <thead>
+                <tr style="background: #1e3a8a; color: white;">
+                    <th style="padding: 12px; border: 1px solid #cbd5e1;">بيان الأعمال والتكميليات</th>
+                    <th style="padding: 12px; border: 1px solid #cbd5e1;">الكمية</th>
+                    <th style="padding: 12px; border: 1px solid #cbd5e1;">الإجمالي</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="padding: 15px; border: 1px solid #cbd5e1; text-align: right;">
+                        <strong id="invPaper"></strong><br>
+                        <span id="invExtras" style="color: #475569;"></span>
+                    </td>
+                    <td style="padding: 15px; border: 1px solid #cbd5e1; font-weight: bold;" id="invQty"></td>
+                    <td style="padding: 15px; border: 1px solid #cbd5e1; font-weight: bold;" id="invTotal"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div style="width: 50%; margin-right: auto; background: #eff6ff; padding: 15px; border-radius: 8px; border: 1px solid #0284c7;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 16px;">
+                <span>إجمالي قيمة الفاتورة:</span>
+                <strong id="invSummaryTotal"></strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 16px; color: #15803d;">
+                <span>المبلغ المدفوع (عربون / دفعات):</span>
+                <strong id="invSummaryPaid"></strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-top: 1px solid #94a3b8; padding-top: 8px; font-size: 18px; color: #dc2626;">
+                <span>المتبقي عند الاستلام:</span>
+                <strong id="invSummaryDue"></strong>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; margin-top: 50px; padding-top: 20px; border-top: 1px dashed #94a3b8;">
+            <div>توقيع المستلم: ............................</div>
+            <div>ختم وتوقيع إدارة المطبعة: ............................</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const secretActivationCode = "PRINT2026";
+
+    function isActivated() {
+        return localStorage.getItem('isPrintAppActivated') === 'true';
+    }
+
+    function hasUsedFreeTrial() {
+        return localStorage.getItem('freeTrialUsed') === 'true';
+    }
+
+    function updateBannerState() {
+        if (isActivated()) {
+            document.getElementById('buyBanner').style.display = 'none';
+            document.getElementById('adminWhatsAppBar').style.display = 'none';
+        } else if (hasUsedFreeTrial()) {
+            document.getElementById('bannerText').innerHTML = `⚠️ <strong>انتهت الفاتورة التجريبية!</strong> لشراء النسخة الكاملة مدى الحياة بـ <span class="price-badge">1,500 جنيه</span> اضغط للشراء:`;
+        }
+    }
+
+    function updateSellerPhone() {
+        let phone = document.getElementById('sellerPhoneInput').value.trim();
+        localStorage.setItem('sellerWhatsAppPhone', phone);
+        setupWhatsApp();
+    }
+
+    function setupWhatsApp() {
+        updateBannerState();
+        let savedPhone = localStorage.getItem('sellerWhatsAppPhone') || "";
+        if (savedPhone) {
+            document.getElementById('sellerPhoneInput').value = savedPhone;
+        }
+        const message = encodeURIComponent("السلام عليكم، جربت برنامج إدارة وتسعير المطابع وعايز أشتري النسخة الكاملة بسعر 1500 جنيه. ممكن رقم المحفظة للتحويل؟");
+        document.getElementById("whatsappLink").href = "https://wa.me" + savedPhone + "?text=" + message;
+    }
+
+    function openBuyModal(isExpired) {
+        let savedPhone = localStorage.getItem('sellerWhatsAppPhone') || "";
+        if (!savedPhone) {
+            alert("⚠️ من فضلك اكتبي رقم الواتساب بتاعك في الخانة الصفراء فوق الأول عشان الزرار يشتغل!");
+            document.getElementById('sellerPhoneInput').focus();
+            return;
+        }
+        document.getElementById("trialExpiredMsg").style.display = isExpired ? "block" : "none";
+        document.getElementById("buyModal").style.display = "flex";
+    }
+
+    function closeBuyModal() {
+        document.getElementById("buyModal").style.display = "none";
+    }
+
+    function checkLicense() {
+        const userCode = document.getElementById('licenseInput').value.trim();
+        if (userCode === secretActivationCode) {
+            localStorage.setItem('isPrintAppActivated', 'true');
+            document.getElementById('buyBanner').style.display = 'none';
+            document.getElementById('adminWhatsAppBar').style.display = 'none';
+            closeBuyModal();
+            alert("🎉 تم تفعيل النسخة الكاملة بنجاح! يمكنك الآن عمل فواتير غير محدودة.");
+        } else {
+            document.getElementById('licenseError').style.display = 'block';
+        }
+    }
+
+    let currentFinalPrice = 0;
+
+    function loadShopInfo() {
+        if (localStorage.getItem('shopName')) document.getElementById('shopName').value = localStorage.getItem('shopName');
+        if (localStorage.getItem('shopContact')) document.getElementById('shopContact').value = localStorage.getItem('shopContact');
+    }
+    function saveShopInfo() {
+        localStorage.setItem('shopName', document.getElementById('shopName').value);
+        localStorage.setItem('shopContact', document.getElementById('shopContact').value);
+    }
+
+    function calculate() {
+        let qty = parseFloat(document.getElementById('qty').value) || 0;
+        let cuts = parseFloat(document.getElementById('cutsPerSheet').value) || 1;
+        let waste = parseFloat(document.getElementById('wasteSheets').value) || 0;
+        let sheetPrice = parseFloat(document.getElementById('sheetPrice').value) || 0;
+        let downPayment = parseFloat(document.getElementById('downPayment').value) || 0;
+
+        let netSheets = Math.ceil(qty / cuts);
+        let totalSheets = netSheets + waste;
+        let paperCost = totalSheets * sheetPrice;
+
+        let lamCost = 0;
+        if (document.getElementById('hasLamination').checked) {
+            let lamPrice = parseFloat(document.getElementById('lamPricePerSheet').value) || 0;
+            lamCost = totalSheets * lamPrice;
+        }
+
+        let uvCost = 0;
+        if (document.getElementById('hasUV').checked) {
+            let screenCost = parseFloat(document.getElementById('uvScreenCost').value) || 0;
+            let uvPrice = parseFloat(document.getElementById('uvPricePerSheet').value) || 0;
+            uvCost = screenCost + (totalSheets * uvPrice);
+        }
+
+        let foilCost = 0;
+        if (document.getElementById('hasFoil').checked) {
+            let area = parseFloat(document.getElementById('foilArea').value) || 0;
+            let cmPrice = parseFloat(document.getElementById('clicheCmPrice').value) || 0;
+            let pressPrice = parseFloat(document.getElementById('foilPressPerSheet').value) || 0;
+            foilCost = (area * cmPrice) + (totalSheets * pressPrice);
+        }
+
+        let printCost = parseFloat(document.getElementById('printingCost').value) || 0;
+        let margin = parseFloat(document.getElementById('profitMargin').value) || 0;
+
+        let totalCost = paperCost + lamCost + uvCost + foilCost + printCost;
+        let profit = totalCost * (margin / 100);
+        let finalPrice = Math.round(totalCost + profit);
+        currentFinalPrice = finalPrice;
+        
+        let unitPrice = qty > 0 ? (finalPrice / qty) : 0;
+        let remaining = finalPrice - downPayment;
+
+        document.getElementById('resTotalSheets').innerText = totalSheets + " فرخ";
+        document.getElementById('resPaperCost').innerText = paperCost.toFixed(2) + " ج.م";
+        document.getElementById('resLamCost').innerText = lamCost.toFixed(2) + " ج.م";
+        document.getElementById('resUvCost').innerText = uvCost.toFixed(2) + " ج.م";
+        document.getElementById('resFoilCost').innerText = foilCost.toFixed(2) + " ج.م";
+        document.getElementById('resPrintCost').innerText = printCost.toFixed(2) + " ج.م";
+        document.getElementById('resTotalCost').innerText = totalCost.toFixed(2) + " ج.م";
+        document.getElementById('resProfit').innerText = profit.toFixed(2) + " ج.م";
+        document.getElementById('resFinalPrice').innerText = finalPrice + " ج.م";
+        document.getElementById('resUnitPrice').innerText = unitPrice.toFixed(2) + " ج.م";
+        document.getElementById('resPaid').innerText = downPayment + " ج.م";
+        document.getElementById('resRemaining').innerText = remaining + " ج.م";
+    }
+
+    function saveOrder() {
+        if (!isActivated() && hasUsedFreeTrial()) {
+            openBuyModal(true);
+            return;
+        }
+
+        let name = document.getElementById('jobName').value.trim();
+        if (!name) { alert("من فضلك اكتب اسم العميل أو الشغلانة الأول!"); return; }
+
+        let phone = document.getElementById('clientPhone').value.trim();
+        let qty = document.getElementById('qty').value;
+        let paper = document.getElementById('paperType').value;
+        let paid = parseFloat(document.getElementById('downPayment').value) || 0;
+
+        let extras = [];
+        if (document.getElementById('hasLamination').checked) extras.push("سلوفان " + document.getElementById('lamType').value);
+        if (document.getElementById('hasUV').checked) extras.push("يو في " + document.getElementById('uvType').value);
+        if (document.getElementById('hasFoil').checked) extras.push("بصمة");
+
+        let today = new Date().toLocaleDateString('ar-EG');
+
+        let orders = JSON.parse(localStorage.getItem('printOrdersV2')) || [];
+        orders.push({
+            id: Date.now().toString().slice(-4),
+            date: today,
+            name: name,
+            phone: phone,
+            qty: qty,
+            paper: paper,
+            extras: extras.length ? extras.join(" + ") : "طباعة فقط",
+            total: currentFinalPrice,
+            paid: paid,
+            status: "🖨️ في الطباعة"
+        });
+
+        localStorage.setItem('printOrdersV2', JSON.stringify(orders));
+
+        if (!isActivated()) {
+            localStorage.setItem('freeTrialUsed', 'true');
+            updateBannerState();
+            alert("✅ تم اعتماد أول فاتورة تجريبية بنجاح! جرب طباعتها من الجدول بالأسفل.");
+        }
+
+        document.getElementById('jobName').value = "";
+        document.getElementById('clientPhone').value = "";
+        document.getElementById('downPayment').value = "0";
+        calculate();
+        renderOrders();
+    }
+
+    function addPayment(index) {
+        let orders = JSON.parse(localStorage.getItem('printOrdersV2')) || [];
+        let order = orders[index];
+        let remaining = order.total - order.paid;
+
+        let amount = prompt(`العميل: ${order.name}\nالمتبقي عليه: ${remaining} ج.م\n\nاكتب المبلغ المحصّل الآن:`);
+        if (amount === null || amount.trim() === "") return;
+
+        let numAmount = parseFloat(amount);
+        if (isNaN(numAmount) || numAmount <= 0) {
+            alert("من فضلك أدخل مبلغ صحيح!");
+            return;
+        }
+
+        orders[index].paid += numAmount;
+        localStorage.setItem('printOrdersV2', JSON.stringify(orders));
+        renderOrders();
+    }
+
+    function printInvoice(index) {
+        let orders = JSON.parse(localStorage.getItem('printOrdersV2')) || [];
+        let order = orders[index];
+        let remaining = order.total - order.paid;
+
+        document.getElementById('invShopName').innerText = document.getElementById('shopName').value;
+        document.getElementById('invShopContact').innerText = document.getElementById('shopContact').value;
+        document.getElementById('invId').innerText = order.id;
+        document.getElementById('invDate').innerText = order.date || new Date().toLocaleDateString('ar-EG');
+        document.getElementById('invClientName').innerText = order.name;
+        document.getElementById('invClientPhone').innerText = order.phone || "غير مسجل";
+        document.getElementById('invPaper').innerText = "مطبوعات ورق: " + (order.paper || "حسب الاتفاق");
+        document.getElementById('invExtras').innerText = "التجهيزات والتكميليات: " + order.extras;
+        document.getElementById('invQty').innerText = order.qty + " قطعة";
+        document.getElementById('invTotal').innerText = order.total + " ج.م";
+        document.getElementById('invSummaryTotal').innerText = order.total + " ج.م";
+        document.getElementById('invSummaryPaid').innerText = order.paid + " ج.م";
+        document.getElementById('invSummaryDue').innerText = remaining + " ج.م";
+
+        window.print();
+    }
+
+    function exportToExcel() {
+        if (!isActivated()) { openBuyModal(true); return; }
+
+        let orders = JSON.parse(localStorage.getItem('printOrdersV2')) || [];
+        if (orders.length === 0) {
+            alert("مفيش بيانات حالياً لتصديرها!");
+            return;
+        }
+
+        let csvContent = "\uFEFF";
+        csvContent += "رقم الأمر,التاريخ,اسم العميل,رقم الهاتف,الكمية,نوع الورق,التكميليات,إجمالي الفاتورة,المدفوع,المتبقي,حالة التشغيل\n";
+
+        orders.forEach(order => {
+            let remaining = order.total - order.paid;
+            let row = [
+                order.id,
+                order.date || "",
+                `"${order.name}"`,
+                `"${order.phone || ''}"`,
+                order.qty,
+                `"${order.paper || ''}"`,
+                `"${order.extras}"`,
+                order.total,
+                order.paid,
+                remaining,
+                `"${order.status}"`
+            ].join(",");
+            csvContent += row + "\n";
+        });
+
+        let blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        let link = document.createElement("a");
+        let url = URL.createObjectURL(blob);
+        let fileName = `حسابات_المطبعة_${new Date().toISOString().slice(0,10)}.csv`;
+        
+        link.setAttribute("href", url);
+        link.setAttribute("download", fileName);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function updateStatus(index, newStatus) {
+        let orders = JSON.parse(localStorage.getItem('printOrdersV2')) || [];
+        orders[index].status = newStatus;
+        localStorage.setItem('printOrdersV2', JSON.stringify(orders));
+    }
+
+    function deleteOrder(index) {
+        if (!confirm("متأكدة إنك عايزة تحذفي الأمر ده من الحسابات؟")) return;
+        let orders = JSON.parse(localStorage.getItem('printOrdersV2')) || [];
+        orders.splice(index, 1);
+        localStorage.setItem('printOrdersV2', JSON.stringify(orders));
+        renderOrders();
+    }
+
+    function renderOrders() {
+        let orders = JSON.parse(localStorage.getItem('printOrdersV2')) || [];
+        let tbody = document.getElementById('ordersTable');
+        tbody.innerHTML = "";
+
+        let sumSales = 0;
+        let sumPaid = 0;
+        let sumDue = 0;
+
+        orders.forEach((order, index) => {
+            let remaining = order.total - order.paid;
+            sumSales += order.total;
+            sumPaid += order.paid;
+            sumDue += remaining;
+
+            let badge = remaining <= 0 
+                ? `<span class="badge-paid">خالص ✅</span>` 
+                : `<span class="badge-due">متبقي ${remaining} ج.م</span>`;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>#${order.id}</td>
+                    <td>${order.date || '-'}</td>
+                    <td>
+                        <strong>${order.name}</strong><br>
+                        <small style="color:#64748b;">${order.phone || 'بدون رقم'} | الكمية: ${order.qty}</small>
+                    </td>
+                    <td>${order.extras}</td>
+                    <td><strong>${order.total} ج.م</strong></td>
+                    <td style="color:#15803d; font-weight:bold;">${order.paid} ج.م</td>
+                    <td style="color:#dc2626; font-weight:bold;">${remaining} ج.م</td>
+                    <td>${badge}</td>
+                    <td>
+                        <select class="status-select" onchange="updateStatus(${index}, this.value)">
+                            <option ${order.status === '🖨️ في الطباعة' ? 'selected' : ''}>🖨️ في الطباعة</option>
+                            <option ${order.status === '✨ في السلوفان' ? 'selected' : ''}>✨ في السلوفان</option>
+                            <option ${order.status === '👑 في اليو في / البصمة' ? 'selected' : ''}>👑 في اليو في / البصمة</option>
+                            <option ${order.status === '✂️ قص وتغليف' ? 'selected' : ''}>✂️ قص وتغليف</option>
+                            <option ${order.status === '✅ تم التسليم' ? 'selected' : ''}>✅ تم التسليم</option>
+                        </select>
+                    </td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-sm btn-print" onclick="printInvoice(${index})">🖨️ فاتورة</button>
+                            ${remaining > 0 ? `<button class="btn-sm btn-pay" onclick="addPayment(${index})">💵 تحصيل</button>` : ''}
+                            <button class="btn-sm btn-del" onclick="deleteOrder(${index})">حذف</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        document.getElementById('statTotalSales').innerText = sumSales + " ج.م";
+        document.getElementById('statTotalPaid').innerText = sumPaid + " ج.م";
+        document.getElementById('statTotalDue').innerText = sumDue + " ج.م";
+    }
+
+    setupWhatsApp();
+    loadShopInfo();
+    calculate();
+    renderOrders();
+</script>
+<div style="position: fixed; bottom: 20px; left: 20px; z-index: 9999; display: flex; gap: 8px; background: #fff; padding: 8px 12px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+  <button onclick="saveToGoogleDrive()" style="background: #1a73e8; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;">☁️ حفظ على Drive</button>
+  <button onclick="restoreFromGoogleDrive()" style="background: #188038; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;">📥 استرجاع من Drive</button>
+</div>
+
+<script>
+  const d = String.fromCharCode(46);
+  const CLIENT_ID = '854159746730-9rrtt70sdae9fnc8mcvc0hh2lhpq5a69' + d + 'apps' + d + 'googleusercontent' + d + 'com';
+  const SCOPES = 'https://www' + d + 'googleapis' + d + 'com/auth/drive' + d + 'file';
+  const DRIVE_API = 'https://www' + d + 'googleapis' + d + 'com/drive/v3/files';
+  const UPLOAD_API = 'https://www' + d + 'googleapis' + d + 'com/upload/drive/v3/files';
+  const BACKUP_FILE_NAME = 'printshop_backup.json';
+  let tokenClient;
+  let pendingAction = null;
+
+  window.addEventListener('load', () => {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: SCOPES,
+      callback: async (tokenResponse) => {
+        if (tokenResponse && tokenResponse.access_token) {
+          if (pendingAction === 'save') await performSave(tokenResponse.access_token);
+          if (pendingAction === 'restore') await performRestore(tokenResponse.access_token);
+        }
+      },
+    });
+  });
+
+  function saveToGoogleDrive() {
+    pendingAction = 'save';
+    tokenClient.requestAccessToken({ prompt: '' });
+  }
+
+  function restoreFromGoogleDrive() {
+    if (!confirm('هل تريد استرجاع البيانات من Google Drive؟')) return;
+    pendingAction = 'restore';
+    tokenClient.requestAccessToken({ prompt: '' });
+  }
+
+  async function findBackupFileId(accessToken) {
+    const query = encodeURIComponent(`name='${BACKUP_FILE_NAME}' and trashed=false`);
+    const res = await fetch(`${DRIVE_API}?q=${query}&fields=files(id,name)`, {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+    const data = await res.json();
+    return data.files && data.files.length > 0 ? data.files[0].id : null;
+  }
+
+  async function performSave(accessToken) {
+    const allData = JSON.stringify(localStorage);
+    const fileId = await findBackupFileId(accessToken);
+    const metadata = { name: BACKUP_FILE_NAME, mimeType: 'application/json' };
+    const form = new FormData();
+    form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+    form.append('file', new Blob([allData], { type: 'application/json' }));
+
+    const url = fileId
+      ? `${UPLOAD_API}/${fileId}?uploadType=multipart`
+      : `${UPLOAD_API}?uploadType=multipart`;
+
+    const res = await fetch(url, {
+      method: fileId ? 'PATCH' : 'POST',
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: form
+    });
+
+    alert(res.ok ? '✅ تم حفظ حسابات المطبعة على Drive بنجاح!' : '❌ حدث خطأ أثناء الحفظ');
+  }
+
+  async function performRestore(accessToken) {
+    const fileId = await findBackupFileId(accessToken);
+    if (!fileId) return alert('⚠️ لا توجد نسخة محفوظة على Drive');
+
+    const res = await fetch(`${DRIVE_API}/${fileId}?alt=media`, {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+
+    if (res.ok) {
+      const savedData = await res.json();
+      Object.keys(savedData).forEach(key => localStorage.setItem(key, savedData[key]));
+      alert('✅ تم استرجاع البيانات! سيتم تحديث الصفحة.');
+      location.reload();
+    }
+  }
+</script>
+
+</body>
+</html>
